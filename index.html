@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editable School Timetable</title>
+  <style>
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background-color: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      text-align: center;
+      background-color: #0077ff;
+      color: white;
+      padding: 20px 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8em;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 900px;
+      margin: 30px auto;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      overflow-x: auto;
+      padding: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0077ff;
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    td[contenteditable="true"] {
+      background-color: #fff8e1;
+      cursor: text;
+    }
+
+    td[contenteditable="true"]:focus {
+      outline: 2px solid #0077ff;
+      background-color: #fff;
+    }
+
+    .buttons {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    button {
+      background-color: #0077ff;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      margin: 5px;
+      border-radius: 6px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #005fcc;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #0077ff;
+      color: white;
+    }
+
+    @media print {
+      button,
+      .buttons {
+        display: none;
+      }
+      .container {
+        box-shadow: none;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="page-content">
+    <header>
+      <h1>FCE STUDENTS Personal Timetable</h1>
+      <p>Click any period to edit it - courtsey FCE Coding students</p>
+    </header>
+
+    <div class="container">
+      <table id="timetable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Monday</th>
+            <th>Tuesday</th>
+            <th>Wednesday</th>
+            <th>Thursday</th>
+            <th>Friday</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td contenteditable="true">8:00 - 9:00</td>
+            <td contenteditable="true">Mathematics</td>
+            <td contenteditable="true">English</td>
+            <td contenteditable="true">Computer Studies</td>
+            <td contenteditable="true">Basic Science</td>
+            <td contenteditable="true">Social Studies</td>
+          </tr>
+          <tr>
+            <td contenteditable="true">9:00 - 10:00</td>
+            <td contenteditable="true">English</td>
+            <td contenteditable="true">Mathematics</td>
+            <td contenteditable="true">Civic Education</td>
+            <td contenteditable="true">Agricultural Science</td>
+            <td contenteditable="true">Physical Health Education</td>
+          </tr>
+          <tr>
+            <td contenteditable="true">10:00 - 11:00</td>
+            <td contenteditable="true">Basic Tech</td>
+            <td contenteditable="true">Verbal Reasoning</td>
+            <td contenteditable="true">Quantitative Reasoning</td>
+            <td contenteditable="true">English</td>
+            <td contenteditable="true">Mathematics</td>
+          </tr>
+          <tr>
+            <td contenteditable="true">11:00 - 12:00</td>
+            <td contenteditable="true">Break</td>
+            <td contenteditable="true">Break</td>
+            <td contenteditable="true">Break</td>
+            <td contenteditable="true">Break</td>
+            <td contenteditable="true">Break</td>
+          </tr>
+          <tr>
+            <td contenteditable="true">12:00 - 1:00</td>
+            <td contenteditable="true">Computer Studies</td>
+            <td contenteditable="true">Social Studies</td>
+            <td contenteditable="true">Basic Science</td>
+            <td contenteditable="true">Mathematics</td>
+            <td contenteditable="true">English</td>
+          </tr>
+          <tr>
+            <td contenteditable="true">1:00 - 2:00</td>
+            <td contenteditable="true">Civic Education</td>
+            <td contenteditable="true">Basic Tech</td>
+            <td contenteditable="true">Cultural & Creative Arts</td>
+            <td contenteditable="true">Agricultural Science</td>
+            <td contenteditable="true">French</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="buttons">
+        <button id="resetBtn">Reset Timetable</button>
+        <button id="downloadPdfBtn">Download PDF</button>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2026 - FCE CREATIVITY DAY | Built with HTML, CSS & JS</p>
+      <small>built by FCE coding students -  </small>
+    </footer>
+  </div>
+
+  <!-- jsPDF + html2canvas for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    const table = document.getElementById("timetable");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadHtmlBtn = document.getElementById("downloadHtmlBtn");
+    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+
+    // Save timetable content to localStorage
+    function saveTable() {
+      localStorage.setItem("schoolTimetable", table.innerHTML);
+    }
+
+    function addListeners() {
+      const cells = table.querySelectorAll("td[contenteditable='true']");
+      cells.forEach((cell) => {
+        cell.addEventListener("input", saveTable);
+      });
+    }
+
+    window.onload = function () {
+      const saved = localStorage.getItem("schoolTimetable");
+      if (saved) {
+        table.innerHTML = saved;
+      }
+      addListeners();
+    };
+
+    // Reset timetable
+    resetBtn.addEventListener("click", () => {
+      if (confirm("Are you sure you want to reset the timetable?")) {
+        localStorage.removeItem("schoolTimetable");
+        location.reload();
+      }
+    });
+
+    // Download as HTML
+    downloadHtmlBtn.addEventListener("click", () => {
+      const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Saved Timetable</title></head>
+<body>${document.getElementById("page-content").outerHTML}</body></html>`;
+      const blob = new Blob([htmlContent], { type: "text/html" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "timetable.html";
+      link.click();
+    });
+
+    // Download as PDF (with header and footer)
+    downloadPdfBtn.addEventListener("click", async () => {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "pt", "a4");
+      const content = document.getElementById("page-content");
+
+      // Use html2canvas to capture as image
+      await html2canvas(content, { scale: 1.2 }).then((canvas) => {
+        const imgData = canvas.toDataURL("image/png");
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      });
+
+      pdf.save("timetable.pdf");
+    });
+  </script>
+</body>
+</html>
